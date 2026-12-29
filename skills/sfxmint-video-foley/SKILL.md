@@ -1,38 +1,46 @@
 ---
 name: sfxmint-video-foley
-description: "Score code-driven videos, motion graphics, and AI shorts (Remotion, Motion Canvas, FFmpeg, OpenClaw) using SFXMint CC0 sound effects, seamless BGM, exact peak_ms frame alignment, and optional AI voice/foley."
+description: "Score code-driven videos, motion graphics, and AI shorts (Remotion, Motion Canvas, FFmpeg, OpenClaw) using SFXMint CC0 sound effects, seamless BGM, exact peak_ms frame alignment, and video-to-audio AI foley."
 metadata:
   ohmygame-title: SFXMint Video & Motion Foley
   ohmygame-title-zh-CN: SFXMint 视频与动效卡点配音
-  ohmygame-description-zh-CN: 为 Remotion、FFmpeg 与 AI 短视频精准卡点配音效和 BGM：利用 SFXMint 去静音素材与 peak_ms/LUFS 声学数据自动对齐转场与落点。
+  ohmygame-description-zh-CN: 为 Remotion、FFmpeg 与 AI 短视频精准卡点配音效和 BGM：利用 SFXMint 去静音素材、peak_ms 峰值对齐与视频一键配音工具自动对齐转场与落点。
   ohmygame-categories: assets feel
 ---
 
 # SFXMint Video & Motion Foley
 
-Score programmatic videos, UI launch reels, and AI shorts cleanly using measured acoustics metadata (`peak_ms`, `onset_ms`, `peak_dbfs`, `rms_dbfs`) from [SFXMint](https://sfxmint.com).
+Score programmatic videos, UI launch reels, and AI shorts cleanly using measured acoustics metadata (`trimmed_peak_ms`, `peak_ms`, `onset_ms`, `peak_dbfs`, `rms_dbfs`) and video-synced foley tools from [SFXMint](https://sfxmint.com).
 
-## Live discovery (keyless)
+## Live access (prefer zero-key OAuth first)
 
-- **Remote MCP**: `https://sfxmint.com/mcp`
-- **Thin CLI**: `npx sfxmint call search_sounds '{"query":"air whoosh","max_duration_ms":1200}'`
-- **REST API**:
+- **Remote OAuth 2.1 MCP (recommended, no API key to copy)**: `https://sfxmint.com/mcp/oauth` (browser sign-in once; setup guide at `https://sfxmint.com/setup.md`).
+- **Thin Dynamic CLI**: `npx sfxmint call search_sounds '{"query":"air whoosh","max_duration_ms":1200}'`
+- **Keyless REST API**:
   - SFX: `GET https://sfxmint.com/api/v1/search?q=air+whoosh&response=structured&via=skill`
-  - BGM: `GET https://sfxmint.com/api/v1/music?q=upbeat+tech&loop_only=true&via=skill`
+  - BGM: `GET https://sfxmint.com/api/v1/music?collection=upbeat-corporate&loop_only=true&via=skill` (also `lofi-vlog`, `cinematic-tension`, `phonk-trap-shorts`)
+  - Sets: `GET https://sfxmint.com/api/v1/sets/video-editing?via=skill` or `youtube-shorts`
 
-Downloads and AI voice/BGM/video foley use an SFXMint API key from `https://sfxmint.com/dashboard/keys` (`Authorization: Bearer sfx_live_...`). Ask the user before calling paid AI generation tools and relay any `pay_url`/`buy_url` verbatim.
+Downloads and AI video/voice/BGM tools work automatically over OAuth 2.1 (or with an API key from `https://sfxmint.com/dashboard/keys`). Ask the user before calling paid AI generation tools and relay any `pay_url` / `buy_url` verbatim.
+
+## Pick the right workflow
+
+- **Code-driven videos (Remotion, Motion Canvas, HTML reels)**: use `batch_search_sounds` (2–25 cues in one call) + `search_music` (`loop_only: true`) and align cues mathematically from animation frame constants.
+- **Rendered/silent MP4 clips & AI video shorts**: ask the user before calling `spot_video_sfx` (detects layered visual moments and matches CC0 WAVs) or `generate_video_audio` + `get_video_audio` (generates frame-synced stereo WAV foley directly from a local `video_path`).
 
 ## Frame-accurate scoring rules
 
-1. **Drive timing from code constants**: compute cue frames from the exact animation frame constants (`HIT_FRAME`, `CARD_AT(i)`), never by eyeballing rendered video.
-2. **Align the peak, not frame 0**: start each whoosh, riser, or hit early so its loudest moment lands on the visual impact:
+1. **Drive timing from code constants**: compute cue frames from exact animation frame constants (`HIT_FRAME`, `CARD_AT(i)`), never by eyeballing rendered video.
+2. **Align the perceptual peak, not frame 0**: prefer `trimmed_wav_url` (`?trim=1`) when present and start each whoosh, riser, or hit early so its loudest moment lands on the visual impact:
    ```ts
-   const startFrame = hitFrame - Math.round((acoustics.peak_ms / 1000) * FPS);
+   const peakMs = sound.trimmed_peak_ms ?? sound.acoustics.peak_ms;
+   const startFrame = Math.max(0, hitFrame - Math.round((peakMs / 1000) * FPS));
    ```
-   Use `acoustics.peak_ms` (which includes leading silence) and prefer `?trim=1` WAV files so MP3 encoder padding never shifts sync.
-3. **Accent key beats only**: sound cuts, reveals, landings, and metric milestones — not every subtle tween. For fast staggers, compare one grouped swoosh against per-item clicks.
-4. **Balance levels and prevent clipping**:
+   Use `trimmed_peak_ms` (for `?trim=1` cuts) or `acoustics.peak_ms` (20 ms perceptual RMS peak, not `attack_ms`), and prefer WAV over MP3 so encoder framing delay never shifts sync. For AI-generated takes, check `event_count` and `qc_warnings` before wiring single-hit cues (reject `multi_event` / `silent_or_quiet` takes).
+3. **For HTML5 games & interactive demos, record same-source single-stream**: capture `canvas.captureStream(60)` + Web Audio / `HTMLAudioElement` into one `MediaRecorder` stream (with a `-90 dBFS` silent keep-alive carrier during muted spans) for physical `0 ms` A/V sync instead of post-hoc guessing.
+4. **Accent key beats only**: sound cuts, reveals, landings, and metric milestones; avoid sounding every subtle tween. For fast staggers, compare one grouped swoosh against per-item clicks.
+5. **Balance levels and prevent clipping**:
    - Keep BGM at `-18` to `-22 dB` relative to voiceover / foreground hits.
    - Use `acoustics.rms_dbfs` / `peak_dbfs` to set per-cue volume.
    - After rendering, verify headroom with `ffmpeg -i out.mp4 -af volumedetect -f null -` and reduce gain if `max_volume` exceeds `-1 dB`.
-5. **Deliver a cue sheet**: return the rendered video with a compact table of `(event, frame, slug, peak_ms, volume)` plus any gaps.
+6. **Deliver a cue sheet**: return the rendered video with a compact table of `(event, frame, slug, peak_ms, volume)` plus any unfilled cues and CC0 provenance in `SOUNDS.md`.

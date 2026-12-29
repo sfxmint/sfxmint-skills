@@ -4,7 +4,7 @@ description: "Add crisp, restrained CC0 1.0 UI micro-interaction sound effects t
 metadata:
   ohmygame-title: SFXMint UI Micro-Sounds
   ohmygame-title-zh-CN: SFXMint 应用 UI 微交互音效
-  ohmygame-description-zh-CN: 为 Web 与桌面应用挑选克制干脆的 CC0 UI 音效（按钮、保存、通知、报错），附零依赖播放、首次手势解锁与静音持久化规范。
+  ohmygame-description-zh-CN: 为 Web 与桌面应用挑选克制干脆的 CC0 UI 音效（按钮、开关、保存、通知、报错），附零依赖播放、首次手势解锁与静音持久化规范。
   ohmygame-categories: assets feel
 ---
 
@@ -12,12 +12,13 @@ metadata:
 
 Add tactile, restrained interface feedback to web apps, dashboards, and desktop tools using CC0 1.0 cues from [SFXMint](https://sfxmint.com).
 
-## Pick the right cues (keyless discovery)
+## Live access & cue discovery (prefer zero-key OAuth first)
 
-- **Whole app UI kit**: inspect `GET https://sfxmint.com/api/v1/sets/ui-crisp?via=skill` (dry, bright, for developer tools & dashboards) or `GET https://sfxmint.com/api/v1/sets/ui-soft?via=skill` (warm, gentle, for consumer & chat apps).
-- **Single interaction role**: `GET https://sfxmint.com/api/v1/roles?via=skill` (`button-click`, `purchase-success`, `error`, `notification`, `toggle`).
-- **Custom search**: `GET https://sfxmint.com/api/v1/search?q=soft+click&max_duration_ms=300&response=structured&via=skill`.
-- **Remote MCP / CLI**: `https://sfxmint.com/mcp` or `npx sfxmint add --set ui-crisp`.
+- **Remote OAuth 2.1 MCP (recommended, no API key to copy)**: `https://sfxmint.com/mcp/oauth` (browser sign-in once; setup guide at `https://sfxmint.com/setup.md`).
+- **Whole app UI kit**: call `get_sound_set` (or `GET https://sfxmint.com/api/v1/sets/<id>?via=skill`) for `ui-crisp` (dry, bright, for developer tools & dashboards), `ui-soft` (warm, gentle, for consumer & chat apps), `saas-app`, or `chat-app`.
+- **Single interaction role**: call `get_role_sound` (or `GET https://sfxmint.com/api/v1/roles/<role>?via=skill`) with canonical role IDs: `click`, `toggle`, `pop`, `notification`, `error`, `purchase-success`, `modal-open`, `modal-close`.
+- **Batch or custom search**: use `batch_search_sounds` for multiple UI states in one call, or `search_sounds` with `max_duration_ms: 300` (REST: `GET https://sfxmint.com/api/v1/search?q=soft+click&max_duration_ms=300&response=structured&via=skill`).
+- **Thin CLI**: `npx sfxmint add --set ui-crisp --out public/sounds`.
 
 ## UI audio quality bar
 
@@ -25,4 +26,34 @@ Add tactile, restrained interface feedback to web apps, dashboards, and desktop 
 - **Restrained volume**: default master volume `<= 0.5`, UI cues `0.3–0.45`, success/alert accents `0.5–0.65`.
 - **Zero annoyance**: one sound per meaningful action; never trigger on every keystroke; disable hover cues on touch devices (`matchMedia('(hover: hover)')`).
 - **Autoplay & mute**: unlock audio only on user gesture (`audio.play().catch(() => {})`), preload the top 3–5 cues, and ship a persisted mute toggle in `localStorage`.
-- **Zero-dependency browser use**: permanent CC0 URLs (`/dl/<slug>.mp3`) support CORS `*` and immutable caching; bundle local `?trim=1` WAV/MP3 files for offline/Electron/Tauri builds (API downloads use a free-to-start key from `https://sfxmint.com/dashboard/keys`).
+- **Zero-dependency browser use & no plastic synth fallback**: permanent CC0 URLs (`trimmed_mp3_url` / `/dl/<slug>.mp3`) support CORS `*` and immutable caching, and browser playback is free and uncounted — wire them directly in web prototypes awaiting local download auth instead of falling back to improvised Web Audio oscillator beeps. Bundle local `?trim=1` WAV files (`trimmed_wav_url`, checking `trimmed_peak_ms`) for offline/Electron/Tauri builds.
+
+## Minimal zero-dependency UI player (React / Web)
+
+Replace URLs with live URLs or bundled local files returned by SFXMint:
+
+```ts
+const MUTE_KEY = "app:sfx-muted";
+const cache = new Map<string, HTMLAudioElement>();
+
+export function isMuted(): boolean {
+  try { return localStorage.getItem(MUTE_KEY) === "1"; } catch { return false; }
+}
+
+export function setMuted(muted: boolean) {
+  try { localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); } catch {}
+}
+
+export function playUiSound(url: string, volume = 0.4) {
+  if (typeof window === "undefined" || isMuted()) return;
+  let audio = cache.get(url);
+  if (!audio) {
+    audio = new Audio(url);
+    audio.preload = "auto";
+    cache.set(url, audio);
+  }
+  audio.currentTime = 0;
+  audio.volume = volume;
+  audio.play().catch(() => {});
+}
+```
