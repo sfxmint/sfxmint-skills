@@ -4,7 +4,7 @@ description: "Score code-driven videos, motion graphics, and AI shorts (Remotion
 metadata:
   ohmygame-title: SFXMint Video & Motion Foley
   ohmygame-title-zh-CN: SFXMint 视频与动效卡点配音
-  ohmygame-description-zh-CN: 为 Remotion、FFmpeg 与 AI 短视频精准卡点配音效和 BGM：利用 SFXMint 去静音素材、peak_ms 峰值对齐与视频一键配音工具自动对齐转场与落点。
+  ohmygame-description-zh-CN: 为 Remotion、FFmpeg 与 AI 短视频精准卡点配音效和 BGM：附动态能力发现、去静音峰值对齐、同源单流录屏与视频一键配音规范。
   ohmygame-categories: assets feel
 ---
 
@@ -12,21 +12,26 @@ metadata:
 
 Score programmatic videos, UI launch reels, and AI shorts cleanly using measured acoustics metadata (`trimmed_peak_ms`, `peak_ms`, `onset_ms`, `peak_dbfs`, `rms_dbfs`) and video-synced foley tools from [SFXMint](https://sfxmint.com).
 
-## Live access (prefer zero-key OAuth first)
+## Live cloud capability discovery (auto-sync)
 
-- **Remote OAuth 2.1 MCP (recommended, no API key to copy)**: `https://sfxmint.com/mcp/oauth` (browser sign-in once; setup guide at `https://sfxmint.com/setup.md`).
-- **Thin Dynamic CLI**: `npx sfxmint call search_sounds '{"query":"air whoosh","max_duration_ms":1200}'`
+SFXMint continuously adds tools, sound sets, BGM collections, and video-audio workflows server-side. **Never treat this file as a complete catalog or tool list** — inspect live capabilities first:
+
+- **Remote OAuth 2.1 MCP (recommended, no API key to copy)**: `https://sfxmint.com/mcp/oauth` (browser sign-in once; setup guide at `https://sfxmint.com/setup.md`). Trust live `tools/list` and read MCP resource `sfxmint://capabilities`.
+- **Thin Dynamic CLI**: `npx sfxmint tools`, `npx sfxmint help <tool>`, `npx sfxmint call search_sounds '{"query":"air whoosh","max_duration_ms":1200}'`.
 - **Keyless REST API**:
+  - Capabilities manifest: `GET https://sfxmint.com/api/v1/capabilities`
   - SFX: `GET https://sfxmint.com/api/v1/search?q=air+whoosh&response=structured&via=skill`
-  - BGM: `GET https://sfxmint.com/api/v1/music?collection=upbeat-corporate&loop_only=true&via=skill` (also `lofi-vlog`, `cinematic-tension`, `phonk-trap-shorts`)
-  - Sets: `GET https://sfxmint.com/api/v1/sets/video-editing?via=skill` or `youtube-shorts`
+  - BGM: `GET https://sfxmint.com/api/v1/music?loop_only=true&via=skill` (discover collections via `GET https://sfxmint.com/api/v1/music/collections?via=skill`)
+  - Sets: `GET https://sfxmint.com/api/v1/sets?via=skill` (e.g. `video-editing`, `youtube-shorts`)
 
 Downloads and AI video/voice/BGM tools work automatically over OAuth 2.1 (or with an API key from `https://sfxmint.com/dashboard/keys`). Ask the user before calling paid AI generation tools and relay any `pay_url` / `buy_url` verbatim.
 
 ## Pick the right workflow
 
 - **Code-driven videos (Remotion, Motion Canvas, HTML reels)**: use `batch_search_sounds` (2–25 cues in one call) + `search_music` (`loop_only: true`) and align cues mathematically from animation frame constants.
-- **Rendered/silent MP4 clips & AI video shorts**: ask the user before calling `spot_video_sfx` (detects layered visual moments and matches CC0 WAVs) or `generate_video_audio` + `get_video_audio` (generates frame-synced stereo WAV foley directly from a local `video_path`).
+- **Rendered/silent MP4 or WebM clips & AI video shorts**: ask the user before calling `spot_video_sfx` (detects layered visual moments and matches CC0 WAVs) or `generate_video_audio` + `get_video_audio` (generates frame-synced stereo WAV foley directly from a clip):
+  - **Over Remote HTTP / OAuth MCP**: remote servers cannot read local disk paths directly. First upload the clip via `POST https://sfxmint.com/api/v1/tools/video-upload` (`Authorization: Bearer <token>`) to obtain an `upload_token` and pass `upload_token` (or pass inline `video_data_url` <= 5 MB / timestamped `frames` to `spot_video_sfx`).
+  - **Over local CLI (`npx sfxmint call` or stdio `npx sfxmint mcp`)**: you may pass a local `video_path` argument directly; the CLI uploads the file and injects `upload_token` automatically.
 
 ## Frame-accurate scoring rules
 

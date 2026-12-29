@@ -1,10 +1,10 @@
 ---
 name: sfxmint-ui-sounds
-description: "Add crisp, restrained CC0 1.0 UI micro-interaction sound effects to web, Electron, and Tauri apps using SFXMint roles, ui-crisp/ui-soft sets, and zero-dependency Web Audio."
+description: "Add crisp, restrained CC0 1.0 UI micro-interaction sound effects to web, Electron, and Tauri apps using SFXMint roles, UI sound sets, and zero-dependency Web Audio."
 metadata:
   ohmygame-title: SFXMint UI Micro-Sounds
   ohmygame-title-zh-CN: SFXMint 应用 UI 微交互音效
-  ohmygame-description-zh-CN: 为 Web 与桌面应用挑选克制干脆的 CC0 UI 音效（按钮、开关、保存、通知、报错），附零依赖播放、首次手势解锁与静音持久化规范。
+  ohmygame-description-zh-CN: 为 Web 与桌面应用挑选克制干脆的 CC0 UI 音效（按钮、开关、保存、通知、报错），附动态能力发现、零依赖播放、首次手势解锁与静音持久化规范。
   ohmygame-categories: assets feel
 ---
 
@@ -12,13 +12,16 @@ metadata:
 
 Add tactile, restrained interface feedback to web apps, dashboards, and desktop tools using CC0 1.0 cues from [SFXMint](https://sfxmint.com).
 
-## Live access & cue discovery (prefer zero-key OAuth first)
+## Live cloud capability discovery (auto-sync)
 
-- **Remote OAuth 2.1 MCP (recommended, no API key to copy)**: `https://sfxmint.com/mcp/oauth` (browser sign-in once; setup guide at `https://sfxmint.com/setup.md`).
-- **Whole app UI kit**: call `get_sound_set` (or `GET https://sfxmint.com/api/v1/sets/<id>?via=skill`) for `ui-crisp` (dry, bright, for developer tools & dashboards), `ui-soft` (warm, gentle, for consumer & chat apps), `saas-app`, or `chat-app`.
-- **Single interaction role**: call `get_role_sound` (or `GET https://sfxmint.com/api/v1/roles/<role>?via=skill`) with canonical role IDs: `click`, `toggle`, `pop`, `notification`, `error`, `purchase-success`, `modal-open`, `modal-close`.
+SFXMint continuously expands roles, UI sound sets, and tools server-side. **Never treat this file as a complete catalog** — inspect live capabilities first:
+
+- **Remote OAuth 2.1 MCP (recommended, no API key to copy)**: `https://sfxmint.com/mcp/oauth` (browser sign-in once; setup guide at `https://sfxmint.com/setup.md`). Trust live `tools/list` and read MCP resource `sfxmint://capabilities`.
+- **Capabilities & live directories (keyless REST)**: `GET https://sfxmint.com/api/v1/capabilities`, `GET https://sfxmint.com/api/v1/sets?via=skill`, `GET https://sfxmint.com/api/v1/roles?via=skill`.
+- **Whole app UI kit**: call `get_sound_set` (or `GET https://sfxmint.com/api/v1/sets/<id>?via=skill`) for live UI sets such as `ui-crisp` (dry, bright, for developer tools & dashboards), `ui-soft` (warm, gentle, for consumer & chat apps), `saas-app`, or `chat-app`.
+- **Single interaction role**: call `get_role_sound` (or `GET https://sfxmint.com/api/v1/roles/<role>?via=skill`) with canonical role IDs (e.g. `click`, `toggle`, `pop`, `notification`, `error`, `purchase-success`, `modal-open`, `modal-close`; query `/api/v1/roles` for the full live list).
 - **Batch or custom search**: use `batch_search_sounds` for multiple UI states in one call, or `search_sounds` with `max_duration_ms: 300` (REST: `GET https://sfxmint.com/api/v1/search?q=soft+click&max_duration_ms=300&response=structured&via=skill`).
-- **Thin CLI**: `npx sfxmint add --set ui-crisp --out public/sounds`.
+- **Thin Dynamic CLI**: `npx sfxmint tools`, `npx sfxmint add --set ui-crisp --out public/sounds`.
 
 ## UI audio quality bar
 
