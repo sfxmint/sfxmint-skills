@@ -20,9 +20,10 @@ Compatible with **OhMyGame Skill Market**, **`npx skills`** (`skills.sh` across 
   ```text
   Read https://sfxmint.com/setup.md to connect SFXMint MCP (OAuth) for my tool and OS, install the matching audio skill for this project (game, video, or UI), and verify it works.
   ```
-- **Universal Agent Skills CLI (`skills.sh`)**:
+- **Universal Agent Skills CLI (`skills.sh`, non-interactive single-skill or full install)**:
   ```bash
-  npx skills add sfxmint/sfxmint-skills
+  npx -y skills add sfxmint/sfxmint-skills --skill sfxmint-game-audio -y
+  # or install all 3: npx -y skills add sfxmint/sfxmint-skills -y
   ```
 - **Remote OAuth 2.1 MCP** (browser sign-in, no API key to copy; exposes live tools & skill resources automatically):
   ```text
