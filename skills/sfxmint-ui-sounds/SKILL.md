@@ -27,7 +27,7 @@ SFXMint continuously expands roles, UI sound sets, and tools server-side. **Neve
 
 - **Short and crisp**: prefer `acoustics.onset_ms < 50`, `peak_ms < 120`, and audible duration `<= 300 ms`.
 - **Restrained volume**: default master volume `<= 0.5`, UI cues `0.3–0.45`, success/alert accents `0.5–0.65`.
-- **Zero annoyance**: one sound per meaningful action; never trigger on every keystroke; disable hover cues on touch devices (`matchMedia('(hover: hover)')`).
+- **Zero annoyance**: one sound per meaningful action; never trigger on every keystroke; disable hover cues on touch devices (`matchMedia('(hover: hover)')`). For frequently repeated taps/scrolls/ticks, use zero-AI `derive_variations` (2–4 subtle variations) or `layer_sounds` (e.g., soft body + crisp click) to prevent repetition fatigue.
 - **Autoplay & mute**: unlock audio only on user gesture (`audio.play().catch(() => {})`), preload the top 3–5 cues, and ship a persisted mute toggle in `localStorage`.
 - **Zero-dependency browser use & no plastic synth fallback**: permanent CC0 URLs (`trimmed_mp3_url` / `/dl/<slug>.mp3`) support CORS `*` and immutable caching, and browser playback is free and uncounted — wire them directly in web prototypes awaiting local download auth instead of falling back to improvised Web Audio oscillator beeps. Bundle local `?trim=1` WAV files (`trimmed_wav_url`, checking `trimmed_peak_ms`) for offline/Electron/Tauri builds.
 

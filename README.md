@@ -10,9 +10,9 @@ Compatible with **OhMyGame Skill Market**, **`npx skills`** (`skills.sh` across 
 
 | Skill | Hosted URL (zero-install) | MCP Resource URI | Best for |
 | --- | --- | --- | --- |
-| [`sfxmint-game-audio`](skills/sfxmint-game-audio/SKILL.md) | `https://sfxmint.com/skills/game-audio.md` | `sfxmint://skills/game-audio` | 2D/3D web & native games — CC0 SFX/BGM, `batch_search_sounds`, game sets, trimmed WAV, tail taming, voice choke, four-tier mixing, Roblox CLI & AI voice/BGM |
-| [`sfxmint-video-foley`](skills/sfxmint-video-foley/SKILL.md) | `https://sfxmint.com/skills/video-foley.md` | `sfxmint://skills/video-foley` | Code-driven videos & AI shorts (Remotion, Motion Canvas, FFmpeg, OpenClaw) — frame-accurate `peak_ms` sync, single-stream capture, `spot_video_sfx` & `generate_video_audio` |
-| [`sfxmint-ui-sounds`](skills/sfxmint-ui-sounds/SKILL.md) | `https://sfxmint.com/skills/ui-sounds.md` | `sfxmint://skills/ui-sounds` | Web & desktop apps — crisp micro-interactions (`onset_ms < 50`, `<= 300ms`), canonical UI roles, mute persistence & zero-dependency Web Audio |
+| [`sfxmint-game-audio`](skills/sfxmint-game-audio/SKILL.md) | `https://sfxmint.com/skills/game-audio.md` | `sfxmint://skills/game-audio` | 2D/3D web & native games — CC0 SFX/BGM, `batch_search_sounds`, game sets, trimmed WAV, zero-AI `layer_sounds` & `derive_variations`, tail taming, voice choke, four-tier mixing, Roblox CLI & AI voice/BGM |
+| [`sfxmint-video-foley`](skills/sfxmint-video-foley/SKILL.md) | `https://sfxmint.com/skills/video-foley.md` | `sfxmint://skills/video-foley` | Code-driven videos & AI shorts (Remotion, Motion Canvas, DaVinci, Premiere, FFmpeg) — `peak_ms` sync, `spot_video_sfx`, `export_video_timeline` (FCPXML / Premiere XML / Remotion JSON + speech-ducked stem WAV) & `generate_video_audio` |
+| [`sfxmint-ui-sounds`](skills/sfxmint-ui-sounds/SKILL.md) | `https://sfxmint.com/skills/ui-sounds.md` | `sfxmint://skills/ui-sounds` | Web & desktop apps — crisp micro-interactions (`onset_ms < 50`, `<= 300ms`), canonical UI roles, zero-AI `derive_variations`, mute persistence & zero-dependency Web Audio |
 
 ## Quick install
 

@@ -28,10 +28,14 @@ Downloads and AI video/voice/BGM tools work automatically over OAuth 2.1 (or wit
 
 ## Pick the right workflow
 
-- **Code-driven videos (Remotion, Motion Canvas, HTML reels)**: use `batch_search_sounds` (2–25 cues in one call) + `search_music` (`loop_only: true`) and align cues mathematically from animation frame constants.
-- **Rendered/silent MP4 or WebM clips & AI video shorts**: ask the user before calling `spot_video_sfx` (detects layered visual moments and matches CC0 WAVs) or `generate_video_audio` + `get_video_audio` (generates frame-synced stereo WAV foley directly from a clip):
+- **Code-driven videos (Remotion, Motion Canvas, HTML reels)**: use `batch_search_sounds` (2–25 cues in one call) + `search_music` (`loop_only: true`) and align cues mathematically from animation frame constants — or pass your timed cues to **`export_video_timeline`** (0 AI sounds) to emit ready-to-paste **Remotion JSON + `<Sequence><Audio />` TSX**, **DaVinci Resolve / FCP FCPXML v1.10**, **Premiere Pro XMEML v5**, and an optional `peak_ms`-aligned 48 kHz stereo mixed **Stem WAV** (`-16 LUFS / -1 dBFS`, with optional `speech_windows` narration ducking).
+- **Rendered/silent MP4 or WebM clips & AI video shorts**: ask the user before calling `spot_video_sfx` (detects layered visual moments, matches CC0 WAVs, and attaches measured `onset_ms`/`peak_ms` sync points ready for `export_video_timeline` or `/tools/video-to-sfx` Stem/NLE export) or `generate_video_audio` + `get_video_audio` (generates frame-synced stereo WAV foley directly from a clip):
   - **Over Remote HTTP / OAuth MCP**: remote servers cannot read local disk paths directly. First upload the clip via `POST https://sfxmint.com/api/v1/tools/video-upload` (`Authorization: Bearer <token>`) to obtain an `upload_token` and pass `upload_token` (or pass inline `video_data_url` <= 5 MB / timestamped `frames` to `spot_video_sfx`).
   - **Over local CLI (`npx sfxmint call` or stdio `npx sfxmint mcp`)**: you may pass a local `video_path` argument directly; the CLI uploads the file and injects `upload_token` automatically.
+- **Zero-AI-cost polish & delivery (`export_video_timeline`, `layer_sounds`, `derive_variations`)**:
+  - Pass `spot_video_sfx` cues (or any library/account-owned `order:` cues) to **`export_video_timeline`** (`render_stem: true` for up to 60 s server-rendered aligned stereo stem WAV + all 3 NLE/Remotion formats; `render_stem: false` for pure XML/JSON up to 300 s at zero download quota). Pass the returned `listen_refs` to `create_listen_page` if the user wants to audition the stem in-browser.
+  - Use **`layer_sounds`** (0 AI sounds) to stack 2–4 impacts/whooshes/textures into one composite hit (`-16 LUFS / -1 dBFS`), and **`derive_variations`** (0 AI sounds) to avoid mechanical repeats on recurring transitions or pops.
+  - For custom BGM via `generate_music`, default `url`/`ogg_url`/`?format=mp3` already deliver a verified seamless loop (with full ~30 s kept at `original_url`).
 
 ## Frame-accurate scoring rules
 
